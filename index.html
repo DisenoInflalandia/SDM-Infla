@@ -1567,8 +1567,7 @@ function cardPanel(s){
       <div class="solright">
         ${s.extemporanea?'<span class="ext">Extemporánea</span>':''}
         <span class="st st-${STCLS[s.status]}"><span class="d"></span>${SLAB[s.status]}</span>
-        <button class="btn btn-acc btn-s" onclick="event.stopPropagation();abrirEntrega_('${s.folio}')">Hoja de entrega</button>
-        <button class="btn btn-out btn-s" onclick="event.stopPropagation();genDoc('${s.folio}')">Hoja de solicitud</button>
+        <button class="btn btn-out btn-s" onclick="event.stopPropagation();abrirEntrega_('${s.folio}')">Hoja</button>
       </div></div>
     <div class="solbody">
       ${tracker(s)}
