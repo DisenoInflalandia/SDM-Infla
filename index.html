@@ -1567,7 +1567,8 @@ function cardPanel(s){
       <div class="solright">
         ${s.extemporanea?'<span class="ext">Extemporánea</span>':''}
         <span class="st st-${STCLS[s.status]}"><span class="d"></span>${SLAB[s.status]}</span>
-        <button class="btn btn-out btn-s" onclick="event.stopPropagation();genDoc('${s.folio}')">Hoja</button>
+        <button class="btn btn-acc btn-s" onclick="event.stopPropagation();abrirEntrega_('${s.folio}')">Hoja de entrega</button>
+        <button class="btn btn-out btn-s" onclick="event.stopPropagation();genDoc('${s.folio}')">Hoja de solicitud</button>
       </div></div>
     <div class="solbody">
       ${tracker(s)}
@@ -1678,11 +1679,13 @@ function fillEntrega(){
   $('heSuc').innerHTML='<option value="">Selecciona una sucursal…</option>'+Object.keys(D.mat).sort((a,b)=>a.localeCompare(b,'es'))
     .map(x=>{const n=sols.filter(s=>s.suc===x&&['aprobada','disenando','enviada'].includes(s.status)).length;
       return `<option value="${esc(x)}"${x===prevSuc?' selected':''}>${esc(x)} — ${esc(plazaDe(x))}${n?` (${n} sol.)`:''}</option>`}).join('');
-  const ok=sols.filter(s=>s.status==='disenando'||s.status==='enviada');
+  const prevSel=$('heSel').value;
+  const ok=sols.filter(s=>s.status!=='rechazada').sort((a,b)=>new Date(b.fechaCreacion)-new Date(a.fechaCreacion));
   $('heSel').innerHTML='<option value="">Selecciona una solicitud…</option>'
-    +ok.map(s=>`<option value="${s.folio}">${s.folio} — ${esc(s.plaza||s.suc)} — ${fdate(s.fechaCreacion)} (${s.items.length} art.)</option>`).join('');
-  if(!ok.length)$('heOut').innerHTML='<div class="blank-state"><h3>Nada por entregar</h3><p>Solo aparecen aquí las solicitudes en Diseñando o Enviado.</p></div>';
+    +ok.map(s=>`<option value="${s.folio}"${s.folio===prevSel?' selected':''}>${s.folio} — ${esc(s.plaza||s.suc)} — ${SLAB[s.status]} (${s.items.length} art.)</option>`).join('');
+  if(!ok.length&&!$('heOut').innerHTML.trim())$('heOut').innerHTML='<div class="blank-state"><h3>Nada por entregar</h3><p>Todavía no hay solicitudes.</p></div>';
 }
+function abrirEntrega_(f){go('entrega');$('heSel').value=f;genEntrega();window.scrollTo({top:0})}
 /* Celdas de la hoja de entrega: Estatus (se envía / no se envía, y la fila
    se tacha completa) y Recibido (casilla que se puede marcar en pantalla y
    se guarda; impresa queda como cuadro para palomear a mano). */
